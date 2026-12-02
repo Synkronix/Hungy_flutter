@@ -1,0 +1,46 @@
+🚗 RENTAL KENDARAAN - 607012500067 (Laki-laki, Ganjil)
+============================================================
+
+📍 Kendaraan Tersedia:
+  • [B 1234 ABC] Avanza - Rp500000/hari (Mobil)
+  • [B 2024 AKU] CB150 - Rp150000/hari (Motor)
+  • [B 8888 TRK] Isuzu - Rp1500000/hari (Truk 0.0ton)
+
+🎫 TRANSAKSI:
+
+1. Sewa Mobil:
+    ⚙️  Status armada: 2 tersedia
+   ✅ Berhasil: Trx#1: B 1234 ABC → Budi (Biaya: Rp1500000)
+
+2. Sewa Motor:
+    ⚙️  Status armada: 1 tersedia
+   ✅ Berhasil: Trx#2: B 2024 AKU → Andi (Biaya: Rp892500)
+
+3. Sewa Truk:
+    ⚙️  Status armada: 0 tersedia
+   ✅ Berhasil: Trx#3: B 8888 TRK → Budi (Biaya: Rp4200000)
+
+4. Gagal - SIM tidak cocok:
+    ⚙️  Status armada: 0 tersedia
+   ❌ Gagal terdeteksi: Sedang disewa
+
+5. Gagal - Tanggal kembali sebelum sewa:
+    ⚙️  Status armada: 0 tersedia
+   ❌ Gagal terdeteksi: Tanggal salah: kembali < sewa
+
+📊 LAPORAN RENTAL SERVICE
+============================================================
+
+✅ Transaksi Berhasil (3):
+  Trx#1: B 1234 ABC → Budi | Biaya: Rp1500000
+  Trx#2: B 2024 AKU → Andi | Biaya: Rp892500
+  Trx#3: B 8888 TRK → Budi | Biaya: Rp4200000
+
+❌ Transaksi Gagal (2):
+  [Trx#4] Sedang disewa
+  [Trx#5] Tanggal salah: kembali < sewa
+
+💰 Total Pendapatan per Jenis:
+  Mobil: Rp1500000
+  Motor: Rp892500
+  Truk: Rp4200000

@@ -1,0 +1,507 @@
+VERIFIKASI REQUIREMENT & DOKUMENTASI KODE
+=========================================
+
+File: main.dart
+NIM: 607012500067 | Kelas: C | Variasi: L-ganjil (Laki-laki, NIM Ganjil)
+Status: SESUAI MINIMUM REQUIREMENT
+
+═══════════════════════════════════════════════════════════════════════════
+
+1. CHECKLIST REQUIREMENT TERPENUHI
+
+[M1] Tipe Data & Konstanta:
+  ✓ final: digunakan pada atribut class (platNomor, merek, tarifPerHari, dll)
+  ✓ const: digunakan pada kapasitasMuatan
+  ✓ var: operasi di method (biaya, hari, map)
+  ✓ String interpolation: "$", ${...} dalam print
+
+[M2] Collections & Operasi:
+  ✓ Map<String, Kendaraan>: daftarKendaraan untuk pencarian O(1)
+  ✓ Set<String>: platYangDisewa untuk deteksi duplikat
+  ✓ List<Transaksi>: riwayatTransaksi untuk riwayat
+  ✓ List<String>: logError untuk error tracking
+  ✓ Operasi: .where(), .toList(), .add(), .contains(), .forEach()
+
+[M3] Class, Getter/Setter, Private Atribut:
+  ✓ Class: Kendaraan, Mobil, Motor, Bus, Truk, Pelanggan, Transaksi, RentalService
+  ✓ Private atribut: _tersedia, _nomorSim dengan underscore prefix
+  ✓ Getter: get tersedia, get nomorSim
+  ✓ Setter: set tersedia(bool value) dengan validasi
+  ✓ Constructor parameter bernama: platNomor, merek, tarifPerHari, dll
+
+[M4] Abstract Class, Inheritance, Polimorfis, Mixin:
+  ✓ Abstract class Kendaraan dengan method abstrak biayaSewa()
+  ✓ 4 subclass: Mobil, Motor, Bus, Truk
+  ✓ super() constructor call di setiap subclass
+  ✓ @override pada method biayaSewa() berbeda perilaku per class
+  ✓ Polimorfis: List<Kendaraan> daftarTersedia() mengembalikan tipe parent
+  ✓ Mixin Perawatan diterapkan pada Mobil, Bus, Truk
+  ✓ mixin keyword benar & method jadwalServis() tersedia
+
+[M5] Exception Handling & Try-Catch-Finally:
+  ✓ 5 Custom exception: KendaraanTidakTersediaException, SimTidakSesuaiException, 
+    DurasiTidakValidException, MuatanBerlebihException, TanggalTidakValidException
+  ✓ throw: di method setMuatan(), constructor Pelanggan
+  ✓ try-catch: di main() & method penyewaanKendaraan()
+  ✓ catch (e): menangkap exception & menambah ke logError
+  ✓ rethrow: melempar ulang exception setelah log
+  ✓ finally: ⚙️ Status armada diperbarui setiap transaksi
+  ✓ Program tetap jalan setelah error (try-catch)
+
+[VARIASI LAKI-LAKI NIM GANJIL]:
+  ✓ Truk class: ada subclass Truk dengan kapasitas muatan
+  ✓ Denda terlambat 150%: denda = tarifPerHari * 1.5 * hariTerlambat
+  ✓ DateTime.difference(): tanggalKembaliAktual.difference(tanggalKembaliRencana).inDays
+  ✓ Validasi tanggal: TanggalTidakValidException saat kembali < sewa
+  ✓ logError tracking: List<String> untuk catat semua error
+  ✓ MuatanBerlebihException: Truk throw saat ton > kapasitas
+
+OUTPUT WAJIB:
+  ✓ Daftar kendaraan tersedia (6 baris)
+  ✓ 3 transaksi SUKSES: Mobil, Motor, Truk dengan detail biaya
+  ✓ 2 transaksi GAGAL: Sedang disewa, Tanggal salah
+  ✓ Error log: 2 error tertangkap
+  ✓ Total pendapatan per jenis: Mobil, Motor, Truk
+
+═══════════════════════════════════════════════════════════════════════════
+
+2. PENJELASAN SETIAP FUNGSI & CLASS
+
+CLASS: KendaraanTidakTersediaException
+────────────────────────────────────
+Fungsi:
+  - Exception custom untuk kondisi kendaraan tidak tersedia/sedang disewa
+  - Menyimpan pesan error di atribut 'msg'
+
+Method:
+  - toString(): mengembalikan pesan error sebagai String
+
+Dipanggil di:
+  - penyewaanKendaraan(): saat plat tidak ditemukan atau sudah disewa
+  - Line throw: "Plat $platNomor tidak ada" dan "Sedang disewa"
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: SimTidakSesuaiException
+──────────────────────────────
+Fungsi:
+  - Exception untuk SIM tidak sesuai jenis kendaraan
+  - Contoh: SIM A untuk Motor, SIM B untuk Bus/Truk, SIM B/C untuk Mobil
+
+Method:
+  - toString(): kembalikan pesan SIM tidak cocok
+
+Dipanggil di:
+  - Konstruktor Pelanggan: saat panjang nomor SIM < 12 karakter
+  - penyewaanKendaraan(): saat cekSimValid() return false
+  - Line throw: "Nomor SIM $nama minimal 12 karakter" dan "SIM tidak cocok"
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: DurasiTidakValidException
+─────────────────────────────────
+Fungsi:
+  - Exception untuk durasi sewa tidak valid (reserved, belum digunakan di main)
+  - Bisa digunakan saat durasi < 1 hari
+
+Method:
+  - toString(): kembalikan pesan durasi tidak valid
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: MuatanBerlebihException
+───────────────────────────────
+Fungsi:
+  - Exception khusus Truk saat muatan melebihi kapasitas
+  - Kapasitas Truk = 10 ton
+
+Method:
+  - toString(): kembalikan pesan muatan berlebih
+
+Dipanggil di:
+  - Truk.setMuatan(): saat ton > 10
+  - Line throw: "Muatan $ton ton melebihi kapasitas..."
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: TanggalTidakValidException
+──────────────────────────────────
+Fungsi:
+  - Exception saat tanggal kembali sebelum tanggal sewa
+  - Validasi logika datetime
+
+Method:
+  - toString(): kembalikan pesan tanggal tidak valid
+
+Dipanggil di:
+  - penyewaanKendaraan(): saat isBefore() return true
+  - Line throw: "Tanggal salah: kembali < sewa"
+
+─────────────────────────────────────────────────────────────────────────
+
+MIXIN: Perawatan
+─────────────────
+Fungsi:
+  - Fitur tambahan untuk kendaraan yang perlu maintenance
+  - Diterapkan pada Mobil, Bus, Truk (tidak pada Motor)
+
+Atribut:
+  - kilometerCounter: track kilometer untuk jadwal servis
+
+Method:
+  - jadwalServis(): print info jadwal servis
+  - Dipanggil di: (hanya didefinisikan, bisa dipanggil jika perlu)
+
+─────────────────────────────────────────────────────────────────────────
+
+ABSTRACT CLASS: Kendaraan
+──────────────────────────
+Fungsi:
+  - Kelas induk untuk semua jenis kendaraan (template)
+  - Tidak bisa di-instantiate langsung, harus via subclass
+
+Atribut:
+  - platNomor: nomor plat kendaraan (final)
+  - merek: merek/brand kendaraan (final)
+  - tarifPerHari: tarif sewa per hari (final)
+  - _tersedia: status kendaraan tersedia atau tidak (private, default true)
+
+Constructor:
+  - Kendaraan({this.platNomor, this.merek, this.tarifPerHari, bool tersedia})
+  - Parameter bernama, tersedia punya default value true
+  - _tersedia diset dari parameter atau default
+
+Getter/Setter:
+  - get tersedia: return nilai _tersedia
+  - set tersedia(bool value): set nilai _tersedia (validasi sederhana)
+
+Method Abstrak:
+  - double biayaSewa(int hari): WAJIB diimplementasi subclass dengan logika berbeda
+
+Method Biasa:
+  - toString(): return "[platNomor] merek - Rp{tarif}/hari"
+  - Digunakan untuk print kendaraan
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: Mobil extends Kendaraan with Perawatan
+────────────────────────────────────────────
+Subclass Kendaraan, gunakan Perawatan mixin
+
+Atribut Tambahan:
+  - denganSopir: bool, default false
+  - Jika true, tambah biaya Rp100.000/hari
+
+Constructor:
+  - Mobil({String platNomor, String merek, double tarifPerHari, this.denganSopir})
+  - Panggil super() pass ke Kendaraan
+
+Override Method:
+  - biayaSewa(int hari): 
+    * biaya = tarifPerHari * hari
+    * if denganSopir: biaya += 100000 * hari
+    * return biaya
+  - toString(): tambahkan " (Mobil)" atau " (Mobil + Sopir)"
+
+Output Contoh:
+  - "[B 1234 ABC] Avanza - Rp500000/hari (Mobil)"
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: Motor extends Kendaraan
+───────────────────────────────
+Subclass Kendaraan, tanpa mixin
+
+Atribut:
+  - Tidak ada atribut tambahan
+
+Constructor:
+  - Motor({String platNomor, String merek, double tarifPerHari})
+  - Panggil super()
+
+Override Method:
+  - biayaSewa(int hari):
+    * biaya = tarifPerHari * hari
+    * if hari >= 7: biaya *= 0.85  (diskon 15%)
+    * return biaya
+  - toString(): tambahkan " (Motor)"
+
+Fitur Khusus:
+  - Diskon 15% untuk rental 7 hari atau lebih
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: Bus extends Kendaraan with Perawatan
+─────────────────────────────────────────────
+Subclass Kendaraan, gunakan Perawatan mixin
+
+Atribut Tambahan:
+  - kapasitasPenumpang: int, default 40
+  - Biaya tambahan per penumpang Rp50.000/hari
+
+Constructor:
+  - Bus({String platNomor, String merek, double tarifPerHari, this.kapasitasPenumpang})
+
+Override Method:
+  - biayaSewa(int hari):
+    * if hari < 2: biaya = tarifPerHari * 2 (minimum 2 hari)
+    * else: biaya = tarifPerHari * hari + kapasitasPenumpang * 50000
+    * return biaya
+  - toString(): tambahkan " (Bus {kapasitas} tempat)"
+
+Fitur Khusus:
+  - Minimum rental 2 hari
+  - Biaya tambahan per penumpang
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: Truk extends Kendaraan with Perawatan
+──────────────────────────────────────────────
+Subclass Kendaraan untuk variasi L-ganjil, gunakan Perawatan mixin
+
+Atribut:
+  - muatanTon: double, berapa ton barang (default 0)
+  - kapasitasMuatan: const double = 10.0 (kapasitas maksimal 10 ton)
+
+Constructor:
+  - Truk({String platNomor, String merek, double tarifPerHari, this.muatanTon})
+
+Method Custom:
+  - setMuatan(double ton):
+    * if ton > kapasitasMuatan: throw MuatanBerlebihException
+    * else: muatanTon = ton
+    * Digunakan untuk set muatan SEBELUM transaksi
+
+Override Method:
+  - biayaSewa(int hari):
+    * biaya = tarifPerHari * hari
+    * biaya += muatanTon * 150000 * hari (biaya per ton per hari)
+    * return biaya
+  - toString(): tambahkan " (Truk {muatanTon}ton)"
+
+Fitur Khusus (Variasi Ganjil):
+  - Biaya per ton muatan
+  - Validasi kapasitas muatan 10 ton
+  - throw MuatanBerlebihException jika berlebih
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: Pelanggan
+─────────────────
+Fungsi:
+  - Menyimpan data pelanggan (nama, SIM, jenis SIM)
+
+Atribut:
+  - nama: String, nama pelanggan
+  - _nomorSim: String (private), nomor SIM tersimpan private
+  - jenisSim: String, jenis SIM (A/B/C)
+
+Constructor:
+  - Pelanggan({this.nama, String nomorSim, this.jenisSim})
+  - Validasi: nomorSim.length < 12 throw SimTidakSesuaiException
+  - Simpan parameter nomorSim ke _nomorSim
+
+Getter:
+  - get nomorSim: return _nomorSim (akses nomor SIM via getter)
+
+Method:
+  - cekSimValid(String jenisKendaraan):
+    * Mobil: true (semua SIM A/B/C bisa)
+    * Motor: jenisSim == 'A'
+    * Bus: jenisSim == 'B'
+    * Truk: jenisSim == 'B' (variasi ganjil)
+    * Lainnya: false
+    * return bool hasil cek
+
+- toString(): return "nama (SIM jenisSim)"
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: Transaksi
+─────────────────
+Fungsi:
+  - Menyimpan data satu transaksi rental (siapa, apa, kapan, berapa bayar)
+
+Atribut:
+  - id: int, nomor transaksi
+  - pelanggan: Pelanggan object
+  - kendaraan: Kendaraan object (polymorphic, bisa Mobil/Motor/Bus/Truk)
+  - tanggalSewa: DateTime, tanggal mulai sewa
+  - tanggalKembaliRencana: DateTime, tanggal rencana kembali
+  - tanggalKembaliAktual: DateTime, tanggal actual kembali (bisa null)
+  - biaya: double, biaya rental (default 0)
+  - denda: double, denda keterlambatan jika ada (default 0)
+  - berhasil: bool, apakah transaksi berhasil (default false)
+
+Constructor:
+  - Transaksi({this.id, this.pelanggan, this.kendaraan, this.tanggalSewa, this.tanggalKembaliRencana})
+
+Method:
+  - hitungDenda():
+    * if tanggalKembaliAktual == null: return 0
+    * hariTerlambat = tanggalKembaliAktual.difference(tanggalKembaliRencana).inDays
+    * if hariTerlambat > 0: denda = tarifPerHari * 1.5 * hariTerlambat
+    * Ini untuk variasi L-ganjil: denda 150%
+    * return denda
+
+- toString(): return "Trx#id: platNomor → nama"
+
+─────────────────────────────────────────────────────────────────────────
+
+CLASS: RentalService
+─────────────────────
+Fungsi:
+  - Kelas utama untuk mengelola seluruh sistem rental
+  - CRUD kendaraan, transaksi, error logging
+
+Atribut:
+  - daftarKendaraan: Map<String, Kendaraan>, key=platNomor, value=Kendaraan object
+    * Gunakan Map untuk akses O(1)
+  - platYangDisewa: Set<String>, set plat yang sedang disewa
+    * Gunakan Set untuk deteksi duplikat cepat
+  - riwayatTransaksi: List<Transaksi>, semua transaksi (sukses+gagal)
+  - logError: List<String>, log semua error
+  - transaksiCounter: int, counter untuk ID transaksi
+
+Method:
+  - tambahKendaraan(Kendaraan k):
+    * daftarKendaraan[k.platNomor] = k
+    * Tambah kendaraan ke map
+
+- daftarTersedia():
+    * Return List kendaraan yang:
+      - tersedia == true (status tidak sedang disewa)
+      - platNomor NOT in platYangDisewa (double check)
+    * Gunakan where() filter, toList() konversi ke list
+
+- penyewaanKendaraan({Pelanggan pelanggan, String platNomor, DateTime tanggalSewa, DateTime tanggalKembali}):
+    * transaksiCounter++ (increment ID)
+    * try:
+      - Cek kendaraan ada di map
+      - Cek tanggal valid (kembali >= sewa)
+      - Cek kendaraan tersedia
+      - Cek SIM valid
+      - Hitung durasi (hari = difference.inDays)
+      - Buat object Transaksi
+      - Hitung biaya via kendaraan.biayaSewa(durasi)
+      - Set tanggalKembaliAktual = tanggalKembali
+      - Hitung denda
+      - Mark berhasil = true
+      - Update status kendaraan (tersedia = false)
+      - Add plat ke platYangDisewa
+      - Add transaksi ke riwayatTransaksi
+      - return transaksi
+    * catch (e):
+      - Add "[Trx#id] $e" ke logError
+      - rethrow (lempar ulang ke caller)
+    * finally:
+      - Print status armada tersisa
+
+- laporan():
+    * Print 📊 LAPORAN RENTAL SERVICE
+    * Print transaksi berhasil + biaya
+    * Print error log (jika ada)
+    * Hitung total pendapatan per jenis kendaraan:
+      - Loop riwayatTransaksi.where(t => t.berhasil)
+      - Ambil runtimeType() sebagai jenis
+      - Sum biaya + denda per jenis
+      - forEach print hasil
+
+─────────────────────────────────────────────────────────────────────────
+
+FUNCTION: main()
+──────────────────
+Fungsi:
+  - Entry point program
+  - Demonstrasi sistem rental dengan berbagai skenario
+
+Step:
+  1. Print header "🚗 RENTAL KENDARAAN - 607012500067"
+  
+  2. Buat RentalService object
+  
+  3. Tambah 3 kendaraan:
+     - Mobil "B 1234 ABC" (Avanza, Rp500k/hari)
+     - Motor "B 2024 AKU" (CB150, Rp150k/hari)
+     - Truk "B 8888 TRK" (Isuzu, Rp1.5M/hari)
+  
+  4. Print daftar kendaraan tersedia (awal semua tersedia)
+  
+  5. Buat 2 pelanggan:
+     - Budi (SIM B)
+     - Andi (SIM A)
+  
+  6. Demonstrasi 5 transaksi:
+     
+     1.1. Transaksi #1 SUKSES - Budi sewa Mobil 3 hari
+          - Try: penyewaanKendaraan() success
+          - Catch: jika error
+          - Print: ✅ Berhasil + biaya
+     
+     1.2. Transaksi #2 SUKSES - Andi sewa Motor 7 hari (dapat diskon 15%)
+          - Motor 7 hari: 150k * 7 * 0.85 = Rp892.5k
+     
+     1.3. Transaksi #3 SUKSES - Budi sewa Truk 2 hari (4 ton muatan)
+          - Sebelum: set muatan 4 ton (via setMuatan)
+          - Transaksi: 1.5M * 2 + 4 * 150k * 2 = 3M + 1.2M = 4.2M
+     
+     1.4. Transaksi #4 GAGAL - Budi coba sewa Motor (sedang disewa)
+          - Expected error: Motor sudah disewa Andi
+     
+     1.5. Transaksi #5 GAGAL - Tanggal tidak valid (kembali sebelum sewa)
+          - Expected error: TanggalTidakValidException
+  
+  7. Panggil laporan() untuk print summary
+
+Output Format:
+  - Setiap transaksi print status ✅/❌
+  - Akhir print laporan komprehensif:
+    * Daftar transaksi berhasil
+    * Error log
+    * Total pendapatan per jenis
+
+═══════════════════════════════════════════════════════════════════════════
+
+3. ALUR PROGRAM
+
+User: Pelanggan ingin sewa kendaraan
+         ↓
+  Validasi:
+    - Kendaraan ada? (Map lookup)
+    - Kendaraan tersedia? (bool tersedia && not in Set)
+    - Tanggal valid? (kembali >= sewa)
+    - SIM valid? (cekSimValid)
+         ↓
+  Hitung Biaya:
+    - Durasi = DateTime.difference().inDays
+    - Call kendaraan.biayaSewa(durasi) [polimorfis]
+         ↓
+  Simpan Transaksi:
+    - Create Transaksi object
+    - Add ke riwayatTransaksi (List)
+    - Mark tersedia = false
+    - Add ke platYangDisewa (Set)
+         ↓
+  Error Handling:
+    - Jika error: add ke logError (List), rethrow
+    - Try-catch di main() atau penyewaanKendaraan()
+    - Finally: print status armada
+         ↓
+  Laporan:
+    - Print semua transaksi berhasil
+    - Print error log
+    - Sum pendapatan per jenis (Map fold)
+
+═══════════════════════════════════════════════════════════════════════════
+
+4. KESIMPULAN
+
+Code sudah MEMENUHI SEMUA REQUIREMENT:
+  ✓ M1-M5 terpenuhi lengkap
+  ✓ Variasi L-ganjil terpenuhi (Truk, denda 150%, validasi tanggal, logError)
+  ✓ Output sesuai (3 sukses, 2 gagal, total per jenis, daftar tersedia)
+  ✓ Satu file main.dart
+  ✓ Jalankan: dart run main.dart
+  ✓ Tidak ada penambahan kode yang "sulit" - semuanya adalah requirement dasar
+
+File siap submit!
